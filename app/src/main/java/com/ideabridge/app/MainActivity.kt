@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import com.ideabridge.app.engine.Incoming
 import com.ideabridge.app.engine.IncomingParser
 import com.ideabridge.app.ui.AppLockState
+import com.ideabridge.app.ui.BackupPrefs
 import com.ideabridge.app.ui.IdeaBridgeApp
 import com.ideabridge.app.ui.LockScreen
 import com.ideabridge.app.ui.theme.IdeaBridgeTheme
@@ -21,17 +22,20 @@ import com.ideabridge.app.ui.theme.IdeaBridgeTheme
 class MainActivity : ComponentActivity() {
     private var incoming by mutableStateOf<Incoming?>(null)
     private lateinit var lock: AppLockState
+    private lateinit var backupPrefs: BackupPrefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        lock = AppLockState(getSharedPreferences(AppLockState.PREFS_NAME, Context.MODE_PRIVATE))
+        val prefs = getSharedPreferences(AppLockState.PREFS_NAME, Context.MODE_PRIVATE)
+        lock = AppLockState(prefs)
+        backupPrefs = BackupPrefs(prefs)
         // لا نعالج الـ Intent نفسه مرة ثانية بعد تدوير الشاشة (يمنع إنشاء ملاحظة مكررة)
         if (savedInstanceState == null) incoming = parse(intent)
         setContent {
             IdeaBridgeTheme {
                 Box {
-                    IdeaBridgeApp(incoming = incoming, onIncomingConsumed = { incoming = null }, lock = lock)
+                    IdeaBridgeApp(incoming = incoming, onIncomingConsumed = { incoming = null }, lock = lock, backupPrefs = backupPrefs)
                     // القفل غطاء فوق التطبيق (لا يُهدم التطبيق تحته) فتبقى مسودتك وموضعك كما هما بعد الفتح
                     if (lock.locked) LockScreen(lock)
                 }

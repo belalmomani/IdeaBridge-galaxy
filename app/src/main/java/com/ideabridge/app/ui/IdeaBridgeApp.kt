@@ -28,6 +28,7 @@ import com.ideabridge.app.IdeaRules
 import com.ideabridge.app.R
 import com.ideabridge.app.SaveResult
 import com.ideabridge.app.data.DeletedSnapshot
+import com.ideabridge.app.engine.BackupReminder
 import com.ideabridge.app.engine.Incoming
 import com.ideabridge.app.data.ImportOutcome
 import kotlinx.coroutines.launch
@@ -53,6 +54,7 @@ fun IdeaBridgeApp(
     incoming: Incoming? = null,
     onIncomingConsumed: () -> Unit = {},
     lock: AppLockState,
+    backupPrefs: BackupPrefs,
     vm: IdeasViewModel = viewModel(),
 ) {
     // فرض اتجاه RTL لكل عناصر الواجهة
@@ -131,10 +133,10 @@ fun IdeaBridgeApp(
                 val a = parts.getOrNull(1)?.toLongOrNull() ?: 0L
                 val b = parts.getOrNull(2)?.toLongOrNull() ?: 0L
                 when (parts[0]) {
-                    "home" -> GalaxiesRoute(vm, nav)
+                    "home" -> GalaxiesRoute(vm, nav, backupPrefs)
                     "notes" -> NotesRoute(vm, nav)
                     "links" -> LinksRoute(vm, nav)
-                    "settings" -> SettingsRoute(vm, nav, lock)
+                    "settings" -> SettingsRoute(vm, nav, lock, backupPrefs)
                     "trash" -> TrashRoute(vm, nav)
                     "galaxy" -> GalaxyRoute(a, vm, nav)
                     "note" -> NoteRoute(galaxyId = a, noteId = b, vm = vm, nav = nav)
@@ -180,7 +182,7 @@ private fun handleDeleted(
 }
 
 @Composable
-private fun GalaxiesRoute(vm: IdeasViewModel, nav: Nav) {
+private fun GalaxiesRoute(vm: IdeasViewModel, nav: Nav, backupPrefs: BackupPrefs) {
     val context = LocalContext.current
     val galaxies by vm.galaxies.collectAsStateWithLifecycle()
     val galaxyLinks by vm.galaxyLinks.collectAsStateWithLifecycle()
@@ -188,9 +190,18 @@ private fun GalaxiesRoute(vm: IdeasViewModel, nav: Nav) {
     val query by vm.query.collectAsStateWithLifecycle()
     var showCreate by rememberSaveable { mutableStateOf(false) }
 
+    // تنبيه النسخ الاحتياطي: يظهر فقط حين يكون لديك ما يستحق الحماية ومضى أسبوع على آخر نسخة
+    val now = System.currentTimeMillis()
+    val noteCount = galaxies?.sumOf { it.noteCount } ?: 0
+    val showBackupReminder = BackupReminder.shouldShow(noteCount, backupPrefs.lastBackupAt, backupPrefs.snoozeUntil, now)
+
     GalaxiesScreen(
         galaxies = galaxies,
         galaxyLinks = galaxyLinks,
+        showBackupReminder = showBackupReminder,
+        backupDaysSince = BackupReminder.daysSince(backupPrefs.lastBackupAt, now),
+        onBackupNow = { nav.top("settings") },
+        onSnoozeBackup = { backupPrefs.snooze(System.currentTimeMillis()) },
         query = query,
         onQueryChange = vm::setQuery,
         results = results,
@@ -301,7 +312,7 @@ private fun TrashRoute(vm: IdeasViewModel, nav: Nav) {
 }
 
 @Composable
-private fun SettingsRoute(vm: IdeasViewModel, nav: Nav, lock: AppLockState) {
+private fun SettingsRoute(vm: IdeasViewModel, nav: Nav, lock: AppLockState, backupPrefs: BackupPrefs) {
     val context = LocalContext.current
     val msgLockOn = stringResource(R.string.msg_lock_enabled)
     val msgLockOff = stringResource(R.string.msg_lock_disabled)
@@ -313,6 +324,38 @@ private fun SettingsRoute(vm: IdeasViewModel, nav: Nav, lock: AppLockState) {
         onNotAvailable = { nav.say(msgNeedDeviceLock) },
         onResult = { ok -> if (ok) { lock.changeEnabled(true); nav.say(msgLockOn) } },
     )
+
+    var askPassword by remember { mutableStateOf(false) }
+    var wrongPassword by remember { mutableStateOf(false) }
+
+    // نتيجة الاستيراد، بما فيها طلب كلمة المرور لملف مشفّر وإعادة المحاولة عند الخطأ
+    fun report(outcome: ImportOutcome) {
+        when (outcome) {
+            is ImportOutcome.Done -> {
+                askPassword = false
+                wrongPassword = false
+                nav.say(
+                    context.getString(
+                        R.string.import_done,
+                        outcome.report.notesAdded, outcome.report.galaxiesAdded,
+                        outcome.report.relationsAdded, outcome.report.notesSkipped,
+                    )
+                )
+            }
+            ImportOutcome.NeedsPassword -> { askPassword = true; wrongPassword = false }
+            ImportOutcome.WrongPassword -> { askPassword = true; wrongPassword = true }
+            ImportOutcome.Invalid -> { askPassword = false; nav.say(context.getString(R.string.import_invalid)) }
+            ImportOutcome.Failed -> { askPassword = false; nav.say(context.getString(R.string.import_failed)) }
+        }
+    }
+
+    val days = BackupReminder.daysSince(backupPrefs.lastBackupAt, System.currentTimeMillis())
+    val lastBackupText = when {
+        days == null -> stringResource(R.string.backup_never)
+        days == 0 -> stringResource(R.string.backup_today)
+        else -> stringResource(R.string.backup_days_ago, days)
+    }
+
     SettingsScreen(
         lockEnabled = lock.enabled,
         onToggleLock = { wantEnabled ->
@@ -323,26 +366,23 @@ private fun SettingsRoute(vm: IdeasViewModel, nav: Nav, lock: AppLockState) {
                 nav.say(msgLockOff)
             }
         },
+        lastBackupText = lastBackupText,
         onOpenTrash = { nav.push("trash") },
-        onExport = { uri ->
-            vm.exportBackup(uri) { ok ->
+        onExport = { uri, password ->
+            vm.exportBackup(uri, password?.toCharArray()) { ok ->
+                if (ok) backupPrefs.markBackedUp(System.currentTimeMillis())
                 nav.say(context.getString(if (ok) R.string.backup_done else R.string.backup_failed))
             }
         },
-        onImport = { uri ->
-            vm.importBackup(uri) { outcome ->
-                nav.say(
-                    when (outcome) {
-                        is ImportOutcome.Done -> context.getString(
-                            R.string.import_done,
-                            outcome.report.notesAdded, outcome.report.galaxiesAdded,
-                            outcome.report.relationsAdded, outcome.report.notesSkipped,
-                        )
-                        ImportOutcome.Invalid -> context.getString(R.string.import_invalid)
-                        ImportOutcome.Failed -> context.getString(R.string.import_failed)
-                    }
-                )
-            }
+        onExportAborted = { nav.say(context.getString(R.string.backup_encrypt_aborted)) },
+        onImport = { uri -> vm.importBackup(uri) { outcome -> report(outcome) } },
+        askImportPassword = askPassword,
+        importPasswordWrong = wrongPassword,
+        onImportPassword = { password -> vm.importEncrypted(password.toCharArray()) { outcome -> report(outcome) } },
+        onImportPasswordCancel = {
+            vm.cancelEncryptedImport()
+            askPassword = false
+            wrongPassword = false
         },
     )
 }

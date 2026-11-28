@@ -16,9 +16,12 @@ object BackupParser {
     sealed interface Result {
         data class Ok(val backup: ParsedBackup) : Result
         data class Invalid(val reason: String) : Result
+        /** الملف مشفّر بكلمة مرور: يلزم فكّه بـ BackupCrypto أولًا. */
+        data object Encrypted : Result
     }
 
     fun parse(json: String): Result {
+        if (BackupCrypto.isEncrypted(json)) return Result.Encrypted
         return try {
             val root = JSONObject(json)
             if (root.optString("app") != "IdeaBridge") return Result.Invalid("not an IdeaBridge backup")

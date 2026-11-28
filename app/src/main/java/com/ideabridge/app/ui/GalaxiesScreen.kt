@@ -38,6 +38,10 @@ fun GalaxiesScreen(
     onOpenNote: (Long) -> Unit,
     onNewGalaxy: () -> Unit,
     onNewNote: () -> Unit,
+    showBackupReminder: Boolean,
+    backupDaysSince: Int?,
+    onBackupNow: () -> Unit,
+    onSnoozeBackup: () -> Unit,
 ) {
     var mapMode by rememberSaveable { mutableStateOf(true) }
     SpaceBackground {
@@ -45,6 +49,9 @@ fun GalaxiesScreen(
             Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (showBackupReminder && query.isBlank()) {
+                BackupReminderCard(backupDaysSince, onBackupNow, onSnoozeBackup)
             }
             OutlinedTextField(
                 value = query,
@@ -223,4 +230,28 @@ fun GalaxyEditDialog(
         confirmButton = { TextButton(onClick = { onConfirm(name, color) }) { Text(confirmLabel) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** تنبيه لطيف: ملاحظاتك على هذا الجهاز فقط، فصدّر نسخة احتياطية دوريًا. */
+@Composable
+private fun BackupReminderCard(daysSince: Int?, onBackupNow: () -> Unit, onSnooze: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                if (daysSince == null) stringResource(R.string.backup_reminder_never)
+                else stringResource(R.string.backup_reminder_days, daysSince),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onBackupNow) { Text(stringResource(R.string.backup_reminder_now)) }
+                TextButton(onClick = onSnooze) { Text(stringResource(R.string.backup_reminder_later)) }
+            }
+        }
+    }
 }

@@ -16,6 +16,7 @@ import com.ideabridge.app.data.RelationRow
 import com.ideabridge.app.data.TrashRow
 import com.ideabridge.app.data.RelationType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.ideabridge.app.engine.BackupCrypto
 import com.ideabridge.app.engine.BackupJson
 import com.ideabridge.app.engine.BackupParser
 import com.ideabridge.app.engine.GalaxyDoc
@@ -179,16 +180,19 @@ class IdeasViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** يكتب نسخة JSON احتياطية في الملف الذي اختاره المستخدم. */
-    fun exportBackup(uri: android.net.Uri, onDone: (Boolean) -> Unit) {
+    /** password != null يشفّر الملف (AES-256-GCM)؛ null يكتبه نصًا عاديًا. كلمة المرور تُصفَّر بعد الاستعمال. */
+    fun exportBackup(uri: android.net.Uri, password: CharArray?, onDone: (Boolean) -> Unit) {
         viewModelScope.launch {
             val ok = try {
                 when (val snap = repo.loadSnapshot()) {
                     is SaveResult.Failure -> false
                     is SaveResult.Success -> withContext(Dispatchers.IO) {
                         val json = BackupJson.toJson(snap.value.galaxies, snap.value.notes, snap.value.relations, System.currentTimeMillis())
+                        // التشفير بطيء عمدًا (حماية من تخمين الكلمة) فيجري هنا خارج الخيط الرئيسي
+                        val output = if (password != null) BackupCrypto.encrypt(json, password) else json
                         val out = getApplication<Application>().contentResolver.openOutputStream(uri, "wt")
                             ?: return@withContext false
-                        out.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                        out.use { it.write(output.toByteArray(Charsets.UTF_8)) }
                         true
                     }
                 }
@@ -197,6 +201,7 @@ class IdeasViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 false
             }
+            password?.fill('\u0000')
             onDone(ok)
         }
     }
@@ -210,6 +215,10 @@ class IdeasViewModel(app: Application) : AndroidViewModel(app) {
                     ImportOutcome.Invalid
                 } else when (val parsed = BackupParser.parse(text)) {
                     is BackupParser.Result.Invalid -> ImportOutcome.Invalid
+                    BackupParser.Result.Encrypted -> {
+                        pendingEncrypted = text
+                        ImportOutcome.NeedsPassword
+                    }
                     is BackupParser.Result.Ok -> when (val r = repo.importBackup(parsed.backup)) {
                         is SaveResult.Success -> ImportOutcome.Done(r.value)
                         is SaveResult.Failure -> ImportOutcome.Failed
@@ -223,6 +232,43 @@ class IdeasViewModel(app: Application) : AndroidViewModel(app) {
             onOutcome(outcome)
         }
     }
+
+    /** نص ملف مشفّر ينتظر كلمة المرور (في الذاكرة فقط، ولا يُحفظ في أي مكان). */
+    private var pendingEncrypted: String? = null
+
+    /** يفك تشفير الملف المنتظِر بكلمة المرور ثم يستورده. كلمة خاطئة تُبقي الملف ليمكن إعادة المحاولة. */
+    fun importEncrypted(password: CharArray, onOutcome: (ImportOutcome) -> Unit) {
+        val envelope = pendingEncrypted
+        viewModelScope.launch {
+            val outcome: ImportOutcome = try {
+                if (envelope == null) {
+                    ImportOutcome.Invalid
+                } else {
+                    // اشتقاق المفتاح بطيء عمدًا فيجري خارج الخيط الرئيسي
+                    when (val decrypted = withContext(Dispatchers.Default) { BackupCrypto.decrypt(envelope, password) }) {
+                        BackupCrypto.DecryptResult.Invalid -> ImportOutcome.Invalid
+                        BackupCrypto.DecryptResult.WrongPasswordOrCorrupt -> ImportOutcome.WrongPassword
+                        is BackupCrypto.DecryptResult.Ok -> when (val parsed = BackupParser.parse(decrypted.plain)) {
+                            is BackupParser.Result.Ok -> when (val r = repo.importBackup(parsed.backup)) {
+                                is SaveResult.Success -> ImportOutcome.Done(r.value)
+                                is SaveResult.Failure -> ImportOutcome.Failed
+                            }
+                            else -> ImportOutcome.Invalid
+                        }
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ImportOutcome.Failed
+            }
+            password.fill('\u0000')
+            if (outcome !is ImportOutcome.WrongPassword) pendingEncrypted = null
+            onOutcome(outcome)
+        }
+    }
+
+    fun cancelEncryptedImport() { pendingEncrypted = null }
 
     /** يقرأ الملف بحد أقصى للحجم؛ يعيد null إن كان أكبر من الحد أو تعذر فتحه. */
     private fun readTextLimited(uri: android.net.Uri): String? {

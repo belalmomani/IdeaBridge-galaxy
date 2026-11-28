@@ -110,3 +110,27 @@ fun LockScreen(lock: AppLockState) {
         }
     }
 }
+
+/** آخر نسخة احتياطية وتأجيل التنبيه. تُخزَّن في الملف نفسه الذي يحفظ إعداد القفل (لا بيانات حساسة). */
+class BackupPrefs(private val prefs: SharedPreferences) {
+    var lastBackupAt by mutableStateOf(prefs.getLong(KEY_LAST, 0L))
+        private set
+    var snoozeUntil by mutableStateOf(prefs.getLong(KEY_SNOOZE, 0L))
+        private set
+
+    fun markBackedUp(now: Long) {
+        lastBackupAt = now
+        snoozeUntil = 0L
+        prefs.edit().putLong(KEY_LAST, now).putLong(KEY_SNOOZE, 0L).apply()
+    }
+
+    fun snooze(now: Long) {
+        snoozeUntil = now + com.ideabridge.app.engine.BackupReminder.SNOOZE_MS
+        prefs.edit().putLong(KEY_SNOOZE, snoozeUntil).apply()
+    }
+
+    companion object {
+        private const val KEY_LAST = "last_backup_at"
+        private const val KEY_SNOOZE = "backup_snooze_until"
+    }
+}

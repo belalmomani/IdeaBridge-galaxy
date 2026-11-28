@@ -220,4 +220,26 @@
     <string name="msg_lock_disabled">تم إيقاف قفل التطبيق</string>
 
     <string name="fmt_numbered">1. ترقيم</string>
+
+    <!-- تشفير النسخة الاحتياطية وتنبيهها -->
+    <string name="export_dialog_title">تصدير نسخة احتياطية</string>
+    <string name="export_dialog_body">يمكنك حماية الملف بكلمة مرور (تشفير AES-256). بدونها لا يستطيع أي أحد قراءة الملف أو استرجاعه، وأنت وحدك تعرفها.</string>
+    <string name="export_password">كلمة المرور</string>
+    <string name="export_password_confirm">تأكيد كلمة المرور</string>
+    <string name="export_password_hint">%1$d أحرف على الأقل</string>
+    <string name="export_password_warning">إن نسيتها فلا طريقة لاسترجاع النسخة. احفظها في مكان آمن.</string>
+    <string name="export_encrypted">تصدير مشفّر</string>
+    <string name="export_plain">بدون تشفير</string>
+    <string name="backup_never">لم تُصدَّر نسخة احتياطية بعد</string>
+    <string name="backup_today">آخر نسخة احتياطية: اليوم</string>
+    <string name="backup_days_ago">آخر نسخة احتياطية: قبل %1$d يومًا</string>
+    <string name="backup_encrypt_aborted">تعذر التشفير ولم يُكتب شيء. أعد المحاولة</string>
+    <string name="import_password_title">الملف مشفّر</string>
+    <string name="import_password_body">أدخل كلمة مرور هذه النسخة لاستيرادها</string>
+    <string name="import_wrong_password">كلمة المرور خاطئة أو الملف تالف</string>
+    <string name="import_unlock">استيراد</string>
+    <string name="backup_reminder_never">لم تُصدّر نسخة احتياطية بعد، وملاحظاتك محفوظة على هذا الجهاز فقط.</string>
+    <string name="backup_reminder_days">مضى %1$d يومًا على آخر نسخة احتياطية، وملاحظاتك محفوظة على هذا الجهاز فقط.</string>
+    <string name="backup_reminder_now">تصدير الآن</string>
+    <string name="backup_reminder_later">ذكّرني لاحقًا</string>
 </resources>

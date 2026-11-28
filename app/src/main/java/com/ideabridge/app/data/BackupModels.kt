@@ -24,6 +24,9 @@ sealed interface ImportOutcome {
     data class Done(val report: ImportReport) : ImportOutcome
     data object Invalid : ImportOutcome
     data object Failed : ImportOutcome
+    /** الملف مشفّر: اطلب كلمة المرور ثم أعد المحاولة. */
+    data object NeedsPassword : ImportOutcome
+    data object WrongPassword : ImportOutcome
 }
 
 /** ما حُذف فعليًا (مجرة و/أو ملاحظات و/أو روابط) محفوظًا في الذاكرة لإمكان التراجع عنه. */
