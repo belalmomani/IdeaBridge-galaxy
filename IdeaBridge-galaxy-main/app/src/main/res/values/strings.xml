@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">جسر الأفكار</string>
+    <string name="app_tagline">ملاحظاتك على شكل مجرّة</string>
+
+    <!-- عام -->
+    <string name="back">رجوع</string>
+    <string name="save">حفظ</string>
+    <string name="create">إنشاء</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="rename">إعادة تسمية</string>
+    <string name="loading">جارٍ التحميل…</string>
+    <string name="msg_coming_soon">هذه الميزة ستتوفر في مرحلة لاحقة</string>
+    <string name="ad_slot_placeholder">مساحة محجوزة للتصميم — ليست إعلانًا</string>
+
+    <!-- التنقل -->
+    <string name="nav_galaxies">المجرات</string>
+    <string name="nav_notes">الملاحظات</string>
+    <string name="nav_links">الروابط</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- المجرات -->
+    <string name="new_galaxy">مجرة جديدة</string>
+    <string name="galaxy_note_count">%1$d ملاحظة</string>
+    <string name="galaxies_empty_title">لا توجد مجرات</string>
+    <string name="galaxies_empty_body">أنشئ مجرتك الأولى، أو اضغط «ملاحظة جديدة» وستُنشأ مجرة «ملاحظاتي» تلقائيًا.</string>
+    <string name="galaxy_create_title">مجرة جديدة</string>
+    <string name="galaxy_rename_title">تعديل المجرة</string>
+    <string name="galaxy_name_label">اسم المجرة</string>
+    <string name="galaxy_not_found">هذه المجرة غير موجودة أو حُذفت</string>
+    <string name="galaxy_empty_title">المجرة فارغة</string>
+    <string name="galaxy_empty_body">اضغط «ملاحظة جديدة» لإضافة أول ملاحظة فيها.</string>
+    <string name="delete_galaxy_title">حذف المجرة؟</string>
+    <string name="delete_galaxy_message">سيتم حذف «%1$s» وكل ملاحظاتها وروابطها نهائيًا.</string>
+    <string name="msg_galaxy_created">تم إنشاء المجرة</string>
+    <string name="msg_galaxy_renamed">تم حفظ التعديل</string>
+    <string name="msg_galaxy_deleted">تم حذف المجرة وملاحظاتها</string>
+
+    <!-- الملاحظات -->
+    <string name="new_note">ملاحظة جديدة</string>
+    <string name="search_hint">ابحث في الملاحظات</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="search_no_results">لا توجد نتائج مطابقة لبحثك</string>
+    <string name="notes_empty_title">لا توجد ملاحظات بعد</string>
+    <string name="notes_empty_body">اضغط «ملاحظة جديدة» وابدأ الكتابة، وتُحفظ ملاحظاتك تلقائيًا على جهازك.</string>
+    <string name="note_screen_title">ملاحظة</string>
+    <string name="note_title_hint">العنوان</string>
+    <string name="note_body_hint">اكتب ملاحظتك هنا…</string>
+    <string name="note_not_found">هذه الملاحظة غير موجودة أو حُذفت</string>
+    <string name="status_saving">جارٍ الحفظ…</string>
+    <string name="status_saved">تم الحفظ</string>
+    <string name="status_failed">تعذر الحفظ</string>
+    <string name="delete_note_title">حذف الملاحظة؟</string>
+    <string name="delete_note_message">ستُحذف الملاحظة وروابطها نهائيًا.</string>
+    <string name="msg_idea_deleted">تم حذف الملاحظة وروابطها</string>
+
+    <!-- الروابط بين الملاحظات -->
+    <string name="relations_title">الروابط</string>
+    <string name="relations_empty">لا توجد روابط لهذه الملاحظة بعد.</string>
+    <string name="link_to_note">ربط بملاحظة أخرى</string>
+    <string name="delete_relation_desc">حذف الرابط</string>
+    <string name="delete_relation_title">حذف الرابط؟</string>
+    <string name="relate_title">ربط ملاحظتين</string>
+    <string name="relate_first">الملاحظة الأولى</string>
+    <string name="relate_second">الملاحظة الثانية</string>
+    <string name="relate_type">نوع الرابط</string>
+    <string name="relate_preview">المعاينة:</string>
+    <string name="relate_save">حفظ الرابط</string>
+    <string name="relate_need_two">تحتاج إلى ملاحظتين على الأقل لإنشاء رابط. أضف ملاحظة أخرى أولًا.</string>
+    <string name="choose_idea">اختر ملاحظة</string>
+    <string name="type_similarity">تشابه</string>
+    <string name="type_cause">سبب</string>
+    <string name="type_effect">نتيجة</string>
+    <string name="type_dependency">اعتماد</string>
+    <string name="type_merge">دمج</string>
+    <string name="type_complement">تكامل</string>
+    <string name="sentence_similarity">«%1$s» تشبه «%2$s»</string>
+    <string name="sentence_cause">«%1$s» سبب في «%2$s»</string>
+    <string name="sentence_effect">«%1$s» نتيجة عن «%2$s»</string>
+    <string name="sentence_dependency">«%1$s» تعتمد على «%2$s»</string>
+    <string name="sentence_merge">«%1$s» تُدمج مع «%2$s»</string>
+    <string name="sentence_complement">«%1$s» تُكمّل «%2$s»</string>
+    <string name="msg_relation_added">تم إنشاء الرابط</string>
+    <string name="msg_relation_deleted">تم حذف الرابط</string>
+
+    <!-- الأخطاء -->
+    <string name="err_empty_title">الملاحظة فارغة، اكتب عنوانًا أو نصًا</string>
+    <string name="err_title_too_long">العنوان طويل جدًا (الحد الأقصى 140 حرفًا)</string>
+    <string name="err_description_too_long">النص طويل جدًا (الحد الأقصى 20000 حرف)</string>
+    <string name="err_same_idea">لا يمكن ربط الملاحظة بنفسها</string>
+    <string name="err_idea_not_found">الملاحظة غير موجودة، ربما حُذفت</string>
+    <string name="err_relation_not_found">الرابط غير موجود، ربما حُذف</string>
+    <string name="err_duplicate_relation">هذا الرابط موجود مسبقًا بالنوع والاتجاه نفسيهما</string>
+    <string name="err_empty_galaxy_name">اكتب اسم المجرة أولًا</string>
+    <string name="err_galaxy_name_too_long">اسم المجرة طويل جدًا (الحد الأقصى 40 حرفًا)</string>
+    <string name="err_galaxy_not_found">المجرة غير موجودة، ربما حُذفت</string>
+    <string name="err_unknown">تعذر إتمام العملية ولم يُحفظ شيء. حاول مرة أخرى</string>
+
+    <!-- عرض الكواكب والاقتراحات -->
+    <string name="mode_planets">كواكب</string>
+    <string name="mode_list">قائمة</string>
+    <string name="suggestions_chip">اقتراحات (%1$d)</string>
+    <string name="graph_empty">لا توجد كواكب بعد. أضف ملاحظة وستظهر هنا ككوكب.</string>
+    <string name="graph_hint">اسحب للتحريك، واقرص للتكبير، والمس كوكبًا لفتحه</string>
+    <string name="suggestions_disclaimer">اقتراحات مبنية على الكلمات المشتركة فقط، وليست فهمًا للمعنى ولا نتيجة مؤكدة. تظهر في الرسم خطوطًا متقطعة.</string>
+    <string name="suggestion_pair">«%1$s» و«%2$s»</string>
+    <string name="suggestion_reason">تتشاركان: %1$s — تشابه نصي %2$d من 100 (%3$s)</string>
+    <string name="suggestion_accept">قبول الرابط</string>
+    <string name="suggestion_reject">رفض</string>
+    <string name="strength_strong">قوي</string>
+    <string name="strength_medium">متوسط</string>
+    <string name="strength_weak">ضعيف</string>
+
+    <!-- الإعدادات -->
+    <string name="backup_title">نسخة احتياطية</string>
+    <string name="backup_body">تُحفظ ملاحظاتك على هذا الجهاز فقط. صدّرها إلى ملف JSON تختار مكانه، لتحتفظ بنسخة إن فقدت الهاتف أو حذفت التطبيق.</string>
+    <string name="backup_button">تصدير نسخة احتياطية</string>
+    <string name="backup_done">تم حفظ النسخة الاحتياطية</string>
+    <string name="backup_failed">تعذر حفظ النسخة الاحتياطية</string>
+    <string name="privacy_title">الخصوصية</string>
+    <string name="privacy_body">لا يتصل التطبيق بالإنترنت ولا يطلب أي إذن. التحليل الذي يقترح الروابط يجري على جهازك فقط.</string>
+
+    <!-- التصنيف = المجرة: اقتراح، بحث، وروابط بين المجرات -->
+    <string name="galaxy_name_hint">اسم المجرة هو تصنيفها، مثل «طبخ» أو «حاسوب»</string>
+    <string name="search_hint_global">ابحث في المجرات والملاحظات</string>
+    <string name="search_galaxies_title">المجرات</string>
+    <string name="search_notes_title">الملاحظات</string>
+    <string name="mode_map">خريطة</string>
+    <string name="galaxy_links_title">مجرات متقاربة نصيًا (من مقارنة أسمائها وملاحظاتها)</string>
+    <string name="galaxy_link_reason">«%1$s» و«%2$s» — تتشاركان: %3$s (تشابه %4$d من 100)</string>
+    <string name="move_banner">تبدو هذه الملاحظة أقرب إلى مجرة «%1$s» (%2$s)</string>
+    <string name="move_action">نقلها إلى «%1$s»</string>
+    <string name="move_ignore">تجاهل</string>
+    <string name="msg_note_moved">تم نقل الملاحظة</string>
+
+    <!-- الروابط والاستيراد -->
+    <string name="links_title">كل الروابط</string>
+    <string name="links_empty_title">لا توجد روابط بعد</string>
+    <string name="links_empty_body">اربط ملاحظتين من أسفل المحرر، أو اقبل اقتراحًا من داخل مجرة، وستظهر هنا.</string>
+    <string name="link_cross_galaxy">بين مجرتين: «%1$s» ← «%2$s»</string>
+    <string name="import_button">استيراد نسخة احتياطية</string>
+    <string name="import_note">الاستيراد يضيف محتوى الملف إلى ما لديك ولا يحذف ولا يستبدل شيئًا، ويتخطى ما هو موجود مسبقًا.</string>
+    <string name="import_done">تم الاستيراد: %1$d ملاحظة جديدة، %2$d مجرة جديدة، %3$d رابط (تم تخطي %4$d ملاحظة موجودة)</string>
+    <string name="import_invalid">الملف ليس نسخة احتياطية صالحة من جسر الأفكار</string>
+    <string name="import_failed">تعذر الاستيراد ولم يتغير شيء</string>
+
+    <!-- التراجع عن الحذف -->
+    <string name="undo">تراجع</string>
+    <string name="msg_restored">تمت الاستعادة</string>
+
+    <!-- أدوات الكتابة -->
+    <string name="fmt_checklist">☐ قائمة مهام</string>
+    <string name="fmt_done">☑ إنجاز</string>
+    <string name="fmt_bullet">• نقاط</string>
+
+    <!-- أنواع الاقتراحات والدمج -->
+    <string name="suggestion_type_problem">نوع مقترح: مشكلة وحل — الأولى مشكلة محتملة والثانية حل محتمل (إشارات صريحة: %1$s)</string>
+    <string name="suggestion_type_cause">نوع مقترح: سبب ونتيجة — الأولى سبب محتمل والثانية نتيجة (إشارات صريحة: %1$s). لم يتحقق التطبيق من صحة السببية</string>
+    <string name="suggestion_type_complement">نوع مقترح: تكامل — لكل منهما نشاط مختلف (إشارات صريحة: %1$s) وتتشاركان موضوعًا، فقد تخدمان هدفًا واحدًا</string>
+    <string name="suggestion_type_merge">نوع مقترح: فرصة دمج — الأولى وسيلة أو نشاط (إشارات صريحة: %1$s) والثانية موضوع يمكن تطبيقها عليه</string>
+    <string name="suggestion_type_possible">ارتباط محتمل — تشابه ضعيف في الكلمات المشتركة فقط، ولا يوجد تفسير أقوى</string>
+    <string name="merge_button">دمج</string>
+    <string name="merge_title">دمج ملاحظتين</string>
+    <string name="merge_save">حفظ كملاحظة جديدة</string>
+    <string name="merge_other">اقتراح آخر</string>
+
+    <!-- اكتشاف الروابط -->
+    <string name="discover_button">اكتشف الروابط</string>
+    <string name="discover_close">إغلاق</string>
+    <string name="discover_loading">جارٍ تحليل الملاحظات…</string>
+    <string name="discover_error">تعذر تحليل الملاحظات. حاول مرة أخرى</string>
+    <string name="discover_need_two">تحتاج إلى ملاحظتين على الأقل في هذه المجرة لاكتشاف الروابط.</string>
+    <string name="discover_empty">لا توجد روابط مناسبة الآن. أضف تفاصيل أكثر إلى ملاحظاتك أو أنشئ ملاحظات أخرى في المجرة، ثم جرّب مرة أخرى.</string>
+    <string name="discover_more">اقتراحات أخرى</string>
+    <string name="discover_page">اقتراحات %1$d–%2$d من %3$d</string>
+    <string name="discover_open_first">فتح الأولى</string>
+    <string name="discover_open_second">فتح الثانية</string>
+    <string name="discover_indirect_title">روابط غير مباشرة (غير محفوظة)</string>
+    <string name="discover_indirect_note">مسار عبر روابطك الحالية فقط. لا يعني ذلك وجود علاقة بين الطرفين، ولا أنها سببية.</string>
+    <string name="discover_indirect_saved">كل حلقات المسار روابط محفوظة</string>
+    <string name="discover_indirect_suggested">يتضمن اقتراحًا لم تراجعه بعد</string>
+    <string name="msg_merge_saved">تم حفظ الملاحظة المدمجة</string>
+
+    <!-- المشاركة والكواكب -->
+    <string name="share">مشاركة</string>
+    <string name="share_chooser">مشاركة الملاحظة عبر</string>
+    <string name="galaxy_planet_label">اختر كوكب المجرة</string>
+    <string name="planet_earth">الأرض</string>
+    <string name="planet_mars">المريخ</string>
+    <string name="planet_jupiter">المشتري</string>
+    <string name="planet_saturn">زحل</string>
+    <string name="planet_venus">الزهرة</string>
+    <string name="planet_neptune">نبتون</string>
+    <string name="planet_uranus">أورانوس</string>
+    <string name="planet_mercury">عطارد</string>
+
+    <!-- تثبيت الملاحظات -->
+    <string name="pinned">مثبّتة</string>
+    <string name="pin_note">تثبيت الملاحظة</string>
+    <string name="unpin_note">إلغاء التثبيت</string>
+
+    <!-- سلة المحذوفات -->
+    <string name="trash_title">سلة المحذوفات</string>
+    <string name="trash_retention">تُحفظ العناصر المحذوفة هنا 30 يومًا ثم تُحذف نهائيًا.</string>
+    <string name="trash_empty_title">السلة فارغة</string>
+    <string name="trash_empty_body">الملاحظات والمجرات التي تحذفها تظهر هنا لتتمكن من استعادتها.</string>
+    <string name="trash_untitled">بلا عنوان</string>
+    <string name="trash_kind_note">ملاحظة</string>
+    <string name="trash_kind_galaxy">مجرة (%1$d ملاحظة)</string>
+    <string name="trash_deleted_at">حُذفت: %1$s</string>
+    <string name="trash_restore">استعادة</string>
+    <string name="trash_delete_forever">حذف نهائي</string>
+    <string name="trash_empty_action">إفراغ السلة</string>
+    <string name="trash_empty_confirm_title">إفراغ السلة؟</string>
+    <string name="trash_empty_confirm_message">سيُحذف كل ما في السلة نهائيًا ولا يمكن استعادته.</string>
+    <string name="trash_item_delete_title">حذف نهائي؟</string>
+    <string name="trash_item_delete_message">سيُحذف «%1$s» نهائيًا من السلة ولا يمكن استعادته.</string>
+    <string name="msg_trash_restored">تمت الاستعادة من السلة</string>
+    <string name="msg_trash_item_deleted">حُذف نهائيًا</string>
+    <string name="msg_trash_emptied">أُفرغت السلة</string>
+    <string name="settings_trash_title">سلة المحذوفات</string>
+    <string name="settings_trash_body">ملاحظاتك ومجراتك المحذوفة تبقى في السلة 30 يومًا، ويمكنك استعادتها بمعرفاتها وروابطها.</string>
+    <string name="settings_trash_open">فتح السلة</string>
+    <string name="err_trash_not_found">العنصر لم يعد في السلة</string>
+
+    <!-- استقبال النص والاختصار -->
+    <string name="shortcut_new_note">ملاحظة جديدة</string>
+    <string name="shortcut_new_note_long">إضافة ملاحظة جديدة</string>
+
+    <!-- قفل التطبيق -->
+    <string name="lock_title">التطبيق مقفل</string>
+    <string name="lock_body">أدخل قفل هاتفك لفتح ملاحظاتك</string>
+    <string name="lock_unlock">فتح</string>
+    <string name="lock_prompt_title">جسر الأفكار</string>
+    <string name="lock_prompt_desc">أكّد هويتك لفتح الملاحظات</string>
+    <string name="settings_lock_title">قفل التطبيق</string>
+    <string name="settings_lock_body">يطلب قفل هاتفك (رمزًا أو نمطًا أو بصمة بحسب إعدادات الهاتف) عند فتح التطبيق وبعد غيابه 30 ثانية. إن أزلت قفل الهاتف يُفتح التطبيق دون طلب.</string>
+    <string name="settings_lock_need_device_lock">فعّل قفل الشاشة في إعدادات هاتفك أولًا ثم أعد المحاولة</string>
+    <string name="msg_lock_enabled">تم تفعيل قفل التطبيق</string>
+    <string name="msg_lock_disabled">تم إيقاف قفل التطبيق</string>
+
+    <string name="fmt_numbered">1. ترقيم</string>
+
+    <!-- تشفير النسخة الاحتياطية وتنبيهها -->
+    <string name="export_dialog_title">تصدير نسخة احتياطية</string>
+    <string name="export_dialog_body">يمكنك حماية الملف بكلمة مرور (تشفير AES-256). بدونها لا يستطيع أي أحد قراءة الملف أو استرجاعه، وأنت وحدك تعرفها.</string>
+    <string name="export_password">كلمة المرور</string>
+    <string name="export_password_confirm">تأكيد كلمة المرور</string>
+    <string name="export_password_hint">%1$d أحرف على الأقل</string>
+    <string name="export_password_warning">إن نسيتها فلا طريقة لاسترجاع النسخة. احفظها في مكان آمن.</string>
+    <string name="export_encrypted">تصدير مشفّر</string>
+    <string name="export_plain">بدون تشفير</string>
+    <string name="backup_never">لم تُصدَّر نسخة احتياطية بعد</string>
+    <string name="backup_today">آخر نسخة احتياطية: اليوم</string>
+    <string name="backup_days_ago">آخر نسخة احتياطية: قبل %1$d يومًا</string>
+    <string name="backup_encrypt_aborted">تعذر التشفير ولم يُكتب شيء. أعد المحاولة</string>
+    <string name="import_password_title">الملف مشفّر</string>
+    <string name="import_password_body">أدخل كلمة مرور هذه النسخة لاستيرادها</string>
+    <string name="import_wrong_password">كلمة المرور خاطئة أو الملف تالف</string>
+    <string name="import_unlock">استيراد</string>
+    <string name="backup_reminder_never">لم تُصدّر نسخة احتياطية بعد، وملاحظاتك محفوظة على هذا الجهاز فقط.</string>
+    <string name="backup_reminder_days">مضى %1$d يومًا على آخر نسخة احتياطية، وملاحظاتك محفوظة على هذا الجهاز فقط.</string>
+    <string name="backup_reminder_now">تصدير الآن</string>
+    <string name="backup_reminder_later">ذكّرني لاحقًا</string>
+</resources>
