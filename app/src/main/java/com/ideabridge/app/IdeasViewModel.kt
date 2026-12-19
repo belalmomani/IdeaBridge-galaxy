@@ -175,6 +175,9 @@ class IdeasViewModel(app: Application) : AndroidViewModel(app) {
             SuggestionType.SIMILARITY -> RelationType.SIMILARITY
             SuggestionType.PROBLEM_SOLUTION -> RelationType.DEPENDENCY // firstId هو المشكلة
             SuggestionType.CAUSE_EFFECT -> RelationType.CAUSE          // firstId هو السبب
+            SuggestionType.COMPLEMENT -> RelationType.COMPLEMENT
+            SuggestionType.MERGE_OPPORTUNITY -> RelationType.MERGE
+            SuggestionType.POSSIBLE -> RelationType.SIMILARITY         // ارتباط محتمل يقبله المستخدم صراحةً
         }
         viewModelScope.launch { onResult(repo.addRelation(s.firstId, s.secondId, type)) }
     }

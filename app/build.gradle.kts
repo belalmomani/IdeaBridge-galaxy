@@ -7,22 +7,34 @@ plugins {
 
 android {
     namespace = "com.ideabridge.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.ideabridge.app"
         minSdk = 24
-        targetSdk = 34
+        // Google Play يشترط استهداف Android 16 (API 36) للتطبيقات الجديدة وتحديثاتها (منذ 31 أغسطس 2026)
+        targetSdk = 36
         // رقم الإصدار يزيد مع كل تشغيل على GitHub ليقبله الهاتف تحديثًا فوق السابق
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "0.5.0"
+        versionName = "0.6.0"
         resourceConfigurations += listOf("ar")
+        // معرّفات AdMob تأتي من متغيرات بيئة (GitHub Variables) في بناء الإصدار.
+        // بدونها يُستعمل معرّفا الاختبار العامان من Google، فلا تُحتسب نقرات حقيقية أثناء التطوير.
+        manifestPlaceholders["admobAppId"] = System.getenv("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713"
+        buildConfigField(
+            "String", "ADMOB_BANNER_ID",
+            "\"" + (System.getenv("ADMOB_BANNER_ID") ?: "ca-app-pub-3940256099942544/6300978111") + "\""
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // التوقيع يُقرأ من متغيرات بيئة يضعها سير عمل الإصدار من GitHub Secrets فقط.
     // لا مفاتيح ولا كلمات مرور في المستودع، وبدون هذه المتغيرات يُبنى الإصدار غير موقّع كما كان.
     val releaseKeystore = System.getenv("IDEABRIDGE_KEYSTORE_FILE")
+    // لا يُبنى إصدار موقّع بمعرّفات الاختبار بالخطأ
+    if (releaseKeystore != null && (System.getenv("ADMOB_APP_ID").isNullOrBlank() || System.getenv("ADMOB_BANNER_ID").isNullOrBlank())) {
+        throw GradleException("ADMOB_APP_ID and ADMOB_BANNER_ID must be set for a signed release build (see docs/ADS.md)")
+    }
     if (releaseKeystore != null) {
         signingConfigs {
             create("release") {
@@ -50,7 +62,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
@@ -69,6 +84,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
+    // إعلانات AdMob (بانر) ومعها منصة موافقة المستخدم UMP كاعتمادية تابعة
+    implementation("com.google.android.gms:play-services-ads:25.4.0")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")

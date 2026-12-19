@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- لا أذونات مطلوبة في المرحلة الأولى (لا إنترنت، لا إعلانات، لا سحابة). -->
+    <!-- الإنترنت لإعلانات AdMob فقط؛ تعمل كل ميزات التطبيق دون اتصال. الإذن com.google.android.gms.permission.AD_ID تضيفه مكتبة الإعلانات تلقائيًا. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="false"
@@ -10,6 +12,10 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.IdeaBridge">
+        <!-- معرّف تطبيق AdMob: يُحقن من admobAppId في app/build.gradle.kts -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

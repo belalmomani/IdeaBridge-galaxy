@@ -37,6 +37,8 @@ fun SettingsScreen(
     importPasswordWrong: Boolean,
     onImportPassword: (String) -> Unit,
     onImportPasswordCancel: () -> Unit,
+    showAdPrivacy: Boolean = false,
+    onAdPrivacy: () -> Unit = {},
 ) {
     var showExportDialog by rememberSaveable { mutableStateOf(false) }
     var encryptedRequested by rememberSaveable { mutableStateOf(false) }
@@ -107,6 +109,17 @@ fun SettingsScreen(
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.privacy_body), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.settings_ads_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.settings_ads_body), style = MaterialTheme.typography.bodyMedium)
+                if (showAdPrivacy) {
+                    OutlinedButton(onClick = onAdPrivacy, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_ads_privacy_button))
+                    }
+                }
             }
         }
     }

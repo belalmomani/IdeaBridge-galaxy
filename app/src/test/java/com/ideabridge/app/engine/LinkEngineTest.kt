@@ -128,4 +128,50 @@ class LinkEngineTest {
         val both = engine.suggest(listOf(doc(1, "الحرارة تسبب نفوق الدجاج"), doc(2, "الإهمال يسبب نفوق الدجاج"))).single()
         assertEquals(SuggestionType.SIMILARITY, both.type)
     }
+
+    @Test fun differentActionWordsOnTheSameTopicGiveAComplementSuggestion() {
+        val record = doc(1, "تسجيل مصروفات المزرعة الشهرية")
+        val measure = doc(2, "قياس إنتاج المزرعة الشهرية")
+        for (input in listOf(listOf(record, measure), listOf(measure, record))) {
+            val s = engine.suggest(input).single()
+            assertEquals(SuggestionType.COMPLEMENT, s.type)
+            assertTrue(s.cues.containsAll(listOf("تسجيل", "قياس")))
+            assertTrue(s.sharedTerms.isNotEmpty())
+        }
+    }
+
+    @Test fun theSameActionWordInBothNotesIsNotAComplement() {
+        val a = doc(1, "تسجيل مصروفات المزرعة الشهرية")
+        val b = doc(2, "تسجيل إنتاج المزرعة الشهرية")
+        val s = engine.suggest(listOf(a, b)).single()
+        assertEquals(SuggestionType.SIMILARITY, s.type)
+    }
+
+    @Test fun anActionNoteAndAPlainTopicNoteGiveAMergeOpportunityWithTheMethodFirst() {
+        val method = doc(1, "متابعة إنتاج الدجاج البلدي")
+        val topic = doc(2, "تربية الدجاج البلدي")
+        for (input in listOf(listOf(method, topic), listOf(topic, method))) {
+            val s = engine.suggest(input).single()
+            assertEquals(SuggestionType.MERGE_OPPORTUNITY, s.type)
+            assertEquals(1L, s.firstId)
+            assertEquals(listOf("متابعة"), s.cues)
+        }
+    }
+
+    @Test fun weakOverlapIsLabelledPossibleAndNeverGetsAnInventedExplanation() {
+        val a = doc(1, "تسجيل مصروفات المزرعة الشهرية")
+        val b = doc(2, "قياس إنتاج المزرعة الشهرية")
+        val weak = LinkEngine(EngineConfig(similarityThreshold = 40, possibleBelow = 40)).suggest(listOf(a, b)).single()
+        assertEquals(SuggestionType.POSSIBLE, weak.type)
+        assertEquals(LinkStrength.WEAK, weak.strength)
+        assertTrue(weak.cues.isEmpty())
+        assertTrue(weak.sharedTerms.isNotEmpty())
+    }
+
+    @Test fun overlapBelowTheMinimumScoreProducesNoSuggestion() {
+        val a = doc(1, "تسجيل مصروفات الأعلاف المزرعة")
+        val b = doc(2, "قياس إنتاج البيض المزرعة")
+        assertTrue(engine.similarity(a, b) < EngineConfig().minScore)
+        assertTrue(engine.suggest(listOf(a, b)).isEmpty())
+    }
 }

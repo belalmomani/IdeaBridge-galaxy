@@ -39,6 +39,7 @@ fun RelationType.labelRes(): Int = when (this) {
     RelationType.EFFECT -> R.string.type_effect
     RelationType.DEPENDENCY -> R.string.type_dependency
     RelationType.MERGE -> R.string.type_merge
+    RelationType.COMPLEMENT -> R.string.type_complement
 }
 
 fun RelationType.sentenceRes(): Int = when (this) {
@@ -47,6 +48,7 @@ fun RelationType.sentenceRes(): Int = when (this) {
     RelationType.EFFECT -> R.string.sentence_effect
     RelationType.DEPENDENCY -> R.string.sentence_dependency
     RelationType.MERGE -> R.string.sentence_merge
+    RelationType.COMPLEMENT -> R.string.sentence_complement
 }
 
 fun formatDate(millis: Long): String =

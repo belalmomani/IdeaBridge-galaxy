@@ -11,6 +11,8 @@ data class EngineConfig(
     val minScore: Int = 20,
     /** من هذه الدرجة يُسمّى الاقتراح "تشابه". */
     val similarityThreshold: Int = 30,
+    /** درجة بين minScore وهذه القيمة تُعرض «ارتباطًا محتملًا» ضعيف الدليل. */
+    val possibleBelow: Int = 30,
     /** من هذه الدرجة يُوصف التشابه بأنه قوي. */
     val strongScore: Int = 60,
     /** من هذه الدرجة تُعتبر الفكرتان متطابقتين تقريبًا. */
@@ -36,6 +38,10 @@ internal class Entry(
     /** الكلمات الأصلية في الفكرة التي تطابق قائمة إشارات صريحة. */
     fun cueWords(lexicon: Set<String>): List<String> =
         terms.filterKeys { Lexicon.cueKey(it) in lexicon }.values.toList()
+
+    /** مفاتيح الإشارات (موحّدة) التي تطابق القائمة؛ تُستعمل لمقارنة الإشارات بين ملاحظتين. */
+    fun cueKeys(lexicon: Set<String>): Set<String> =
+        terms.keys.map { Lexicon.cueKey(it) }.filter { it in lexicon }.toSet()
 }
 
 /**

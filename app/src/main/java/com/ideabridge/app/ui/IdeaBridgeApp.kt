@@ -2,9 +2,12 @@ package com.ideabridge.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import com.ideabridge.app.ads.AdsController
+import com.ideabridge.app.ads.findActivity
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Home
@@ -114,6 +117,9 @@ fun IdeaBridgeApp(
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 if (isTopLevel) {
+                  Column {
+                    // بانر صغير فوق شريط التنقل في المجرات والملاحظات فقط، وليس في المحرر ولا الإعدادات
+                    if (route == "home" || route == "notes") AdBanner()
                     NavigationBar {
                         Tab.entries.forEach { item ->
                             NavigationBarItem(
@@ -125,6 +131,7 @@ fun IdeaBridgeApp(
                             )
                         }
                     }
+                  }
                 }
             },
         ) { padding ->
@@ -379,6 +386,8 @@ private fun SettingsRoute(vm: IdeasViewModel, nav: Nav, lock: AppLockState, back
         askImportPassword = askPassword,
         importPasswordWrong = wrongPassword,
         onImportPassword = { password -> vm.importEncrypted(password.toCharArray()) { outcome -> report(outcome) } },
+        showAdPrivacy = AdsController.privacyOptionsRequired,
+        onAdPrivacy = { context.findActivity()?.let { AdsController.showPrivacyOptions(it) } },
         onImportPasswordCancel = {
             vm.cancelEncryptedImport()
             askPassword = false

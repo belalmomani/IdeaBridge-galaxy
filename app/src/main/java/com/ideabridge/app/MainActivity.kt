@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.ideabridge.app.ads.AdsController
 import com.ideabridge.app.engine.Incoming
 import com.ideabridge.app.engine.IncomingParser
 import com.ideabridge.app.ui.AppLockState
@@ -41,6 +42,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        // موافقة الإعلانات (UMP): تُعرض فقط حيث يوجب القانون ذلك، ولا يُطلب إعلان قبلها
+        AdsController.start(this)
     }
 
     override fun onStart() {

@@ -2,8 +2,15 @@ package com.ideabridge.app.engine
 
 enum class LinkStrength { STRONG, MEDIUM, WEAK }
 
-/** نوع الاقتراح؛ السببية والمشكلة/الحل لا تُقترح إلا بإشارة صريحة في النص، وإلا فالنوع «تشابه». */
-enum class SuggestionType { SIMILARITY, PROBLEM_SOLUTION, CAUSE_EFFECT }
+/**
+ * نوع الاقتراح. كل نوع غير «تشابه» له قاعدة صريحة وإشارات من Lexicon، ولا يُقترح بالتخمين:
+ * - PROBLEM_SOLUTION / CAUSE_EFFECT: إشارات المشكلة والحل أو السبب والنتيجة.
+ * - COMPLEMENT (تكامل): كلتا الملاحظتين تحتوي فعل عمل مختلفًا (مثل «تسجيل» و«قياس») مع كلمة مشتركة.
+ * - MERGE_OPPORTUNITY (فرصة دمج): إحداهما تحتوي فعل عمل أو أداة والأخرى موضوع بلا إشارات، مع كلمة مشتركة.
+ * - POSSIBLE (ارتباط محتمل): كلمات مشتركة بدرجة ضعيفة فقط؛ لا يُدّعى له تفسير.
+ * - SIMILARITY: كلمات مشتركة بدرجة كافية دون إشارة أقوى.
+ */
+enum class SuggestionType { SIMILARITY, PROBLEM_SOLUTION, CAUSE_EFFECT, COMPLEMENT, MERGE_OPPORTUNITY, POSSIBLE }
 
 /** اقتراح رابط بين ملاحظتين، مبني فقط على الكلمات المشتركة؛ ليس فهمًا للمعنى ولا نتيجة مؤكدة. */
 data class LinkSuggestion(
@@ -64,9 +71,16 @@ class LinkEngine(private val config: EngineConfig = EngineConfig()) {
                 if (key in existingPairs || key in rejectedKeys) continue
                 val score = scoreOf(a, b)
                 val shared = sharedTerms(a, b)
-                if (score < config.similarityThreshold || shared.isEmpty()) continue
-                val strength = if (score >= config.strongScore) LinkStrength.STRONG else LinkStrength.MEDIUM
-                val refined = refine(a, b)
+                if (shared.isEmpty()) continue
+                val possible = score < config.similarityThreshold
+                // الدرجات الضعيفة تُعرض فقط ضمن نطاق «ارتباط محتمل» المحدد في الإعدادات
+                if (possible && score !in config.minScore until config.possibleBelow) continue
+                val strength = when {
+                    possible -> LinkStrength.WEAK
+                    score >= config.strongScore -> LinkStrength.STRONG
+                    else -> LinkStrength.MEDIUM
+                }
+                val refined = if (possible) Refined(SuggestionType.POSSIBLE, a, b, emptyList()) else refine(a, b)
                 out.add(
                     LinkSuggestion(
                         refined.first.doc.id, refined.second.doc.id, score, strength, shared, refined.type, refined.cues,
@@ -106,6 +120,20 @@ class LinkEngine(private val config: EngineConfig = EngineConfig()) {
                 return Refined(SuggestionType.PROBLEM_SOLUTION, a, b, aProblem + bSolution)
             bProblem.isNotEmpty() && bSolution.isEmpty() && aSolution.isNotEmpty() ->
                 return Refined(SuggestionType.PROBLEM_SOLUTION, b, a, bProblem + aSolution)
+        }
+        val aAction = a.cueKeys(Lexicon.ACTION)
+        val bAction = b.cueKeys(Lexicon.ACTION)
+        if (aAction.isNotEmpty() && bAction.isNotEmpty() && aAction.intersect(bAction).isEmpty()) {
+            return Refined(SuggestionType.COMPLEMENT, a, b, a.cueWords(Lexicon.ACTION) + b.cueWords(Lexicon.ACTION))
+        }
+        // فرصة دمج: إحداهما «وسيلة» (فعل عمل أو أداة) والأخرى موضوع بلا أي إشارة نوعية
+        fun isMethod(e: Entry) = e.cueKeys(Lexicon.ACTION).isNotEmpty() || e.cueKeys(Lexicon.SOLUTION).isNotEmpty()
+        fun isPlain(e: Entry) = !isMethod(e) && e.cueKeys(Lexicon.PROBLEM).isEmpty() &&
+            e.cueKeys(Lexicon.CAUSE).isEmpty() && e.cueKeys(Lexicon.EFFECT).isEmpty()
+        fun methodCues(e: Entry) = e.cueWords(Lexicon.ACTION) + e.cueWords(Lexicon.SOLUTION)
+        when {
+            isMethod(a) && isPlain(b) -> return Refined(SuggestionType.MERGE_OPPORTUNITY, a, b, methodCues(a))
+            isMethod(b) && isPlain(a) -> return Refined(SuggestionType.MERGE_OPPORTUNITY, b, a, methodCues(b))
         }
         return Refined(SuggestionType.SIMILARITY, a, b, emptyList())
     }

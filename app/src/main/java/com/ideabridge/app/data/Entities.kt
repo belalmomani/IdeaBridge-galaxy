@@ -7,7 +7,8 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 
-enum class RelationType { SIMILARITY, CAUSE, EFFECT, DEPENDENCY, MERGE }
+/** COMPLEMENT (تكامل) أُضيف في المرحلة 3؛ يُخزَّن اسمه نصًا فلا يحتاج ترحيلًا لقاعدة البيانات. */
+enum class RelationType { SIMILARITY, CAUSE, EFFECT, DEPENDENCY, MERGE, COMPLEMENT }
 
 class Converters {
     @TypeConverter fun fromType(type: RelationType): String = type.name

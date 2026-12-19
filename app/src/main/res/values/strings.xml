@@ -12,7 +12,6 @@
     <string name="rename">إعادة تسمية</string>
     <string name="loading">جارٍ التحميل…</string>
     <string name="msg_coming_soon">هذه الميزة ستتوفر في مرحلة لاحقة</string>
-    <string name="ad_slot_placeholder">مساحة محجوزة للتصميم — ليست إعلانًا</string>
 
     <!-- التنقل -->
     <string name="nav_galaxies">المجرات</string>
@@ -74,11 +73,13 @@
     <string name="type_effect">نتيجة</string>
     <string name="type_dependency">اعتماد</string>
     <string name="type_merge">دمج</string>
+    <string name="type_complement">تكامل</string>
     <string name="sentence_similarity">«%1$s» تشبه «%2$s»</string>
     <string name="sentence_cause">«%1$s» سبب في «%2$s»</string>
     <string name="sentence_effect">«%1$s» نتيجة عن «%2$s»</string>
     <string name="sentence_dependency">«%1$s» تعتمد على «%2$s»</string>
     <string name="sentence_merge">«%1$s» تُدمج مع «%2$s»</string>
+    <string name="sentence_complement">«%1$s» تُكمّل «%2$s»</string>
     <string name="msg_relation_added">تم إنشاء الرابط</string>
     <string name="msg_relation_deleted">تم حذف الرابط</string>
 
@@ -117,7 +118,10 @@
     <string name="backup_done">تم حفظ النسخة الاحتياطية</string>
     <string name="backup_failed">تعذر حفظ النسخة الاحتياطية</string>
     <string name="privacy_title">الخصوصية</string>
-    <string name="privacy_body">لا يتصل التطبيق بالإنترنت ولا يطلب أي إذن. التحليل الذي يقترح الروابط يجري على جهازك فقط.</string>
+    <string name="settings_ads_title">الإعلانات</string>
+    <string name="settings_ads_body">يعرض التطبيق بانرًا صغيرًا من إعلانات Google AdMob في قائمتَي المجرات والملاحظات. لا يظهر في شاشة الكتابة، ولا تُشارَك ملاحظاتك مع الإعلانات. قد يستعمل AdMob معرّف الإعلانات في جهازك وفق موافقتك.</string>
+    <string name="settings_ads_privacy_button">خيارات الخصوصية والإعلانات</string>
+    <string name="privacy_body">ملاحظاتك ومجراتك وروابطك تبقى على جهازك فقط، ولا يرسلها التطبيق إلى أي جهة. التحليل الذي يقترح الروابط يجري على جهازك. يتصل التطبيق بالإنترنت لعرض الإعلانات فقط.</string>
 
     <!-- التصنيف = المجرة: اقتراح، بحث، وروابط بين المجرات -->
     <string name="galaxy_name_hint">اسم المجرة هو تصنيفها، مثل «طبخ» أو «حاسوب»</string>
@@ -155,10 +159,29 @@
     <!-- أنواع الاقتراحات والدمج -->
     <string name="suggestion_type_problem">نوع مقترح: مشكلة وحل — الأولى مشكلة محتملة والثانية حل محتمل (إشارات صريحة: %1$s)</string>
     <string name="suggestion_type_cause">نوع مقترح: سبب ونتيجة — الأولى سبب محتمل والثانية نتيجة (إشارات صريحة: %1$s). لم يتحقق التطبيق من صحة السببية</string>
+    <string name="suggestion_type_complement">نوع مقترح: تكامل — لكل منهما نشاط مختلف (إشارات صريحة: %1$s) وتتشاركان موضوعًا، فقد تخدمان هدفًا واحدًا</string>
+    <string name="suggestion_type_merge">نوع مقترح: فرصة دمج — الأولى وسيلة أو نشاط (إشارات صريحة: %1$s) والثانية موضوع يمكن تطبيقها عليه</string>
+    <string name="suggestion_type_possible">ارتباط محتمل — تشابه ضعيف في الكلمات المشتركة فقط، ولا يوجد تفسير أقوى</string>
     <string name="merge_button">دمج</string>
     <string name="merge_title">دمج ملاحظتين</string>
     <string name="merge_save">حفظ كملاحظة جديدة</string>
     <string name="merge_other">اقتراح آخر</string>
+
+    <!-- اكتشاف الروابط -->
+    <string name="discover_button">اكتشف الروابط</string>
+    <string name="discover_close">إغلاق</string>
+    <string name="discover_loading">جارٍ تحليل الملاحظات…</string>
+    <string name="discover_error">تعذر تحليل الملاحظات. حاول مرة أخرى</string>
+    <string name="discover_need_two">تحتاج إلى ملاحظتين على الأقل في هذه المجرة لاكتشاف الروابط.</string>
+    <string name="discover_empty">لا توجد روابط مناسبة الآن. أضف تفاصيل أكثر إلى ملاحظاتك أو أنشئ ملاحظات أخرى في المجرة، ثم جرّب مرة أخرى.</string>
+    <string name="discover_more">اقتراحات أخرى</string>
+    <string name="discover_page">اقتراحات %1$d–%2$d من %3$d</string>
+    <string name="discover_open_first">فتح الأولى</string>
+    <string name="discover_open_second">فتح الثانية</string>
+    <string name="discover_indirect_title">روابط غير مباشرة (غير محفوظة)</string>
+    <string name="discover_indirect_note">مسار عبر روابطك الحالية فقط. لا يعني ذلك وجود علاقة بين الطرفين، ولا أنها سببية.</string>
+    <string name="discover_indirect_saved">كل حلقات المسار روابط محفوظة</string>
+    <string name="discover_indirect_suggested">يتضمن اقتراحًا لم تراجعه بعد</string>
     <string name="msg_merge_saved">تم حفظ الملاحظة المدمجة</string>
 
     <!-- المشاركة والكواكب -->

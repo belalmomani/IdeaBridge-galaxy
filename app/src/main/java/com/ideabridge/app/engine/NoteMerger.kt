@@ -2,7 +2,19 @@ package com.ideabridge.app.engine
 
 import com.ideabridge.app.IdeaRules
 
-enum class MergeTemplate { PROBLEM_SOLUTION, CAUSE_EFFECT, MERGED_CHECKLIST, COMBINED }
+enum class MergeTemplate {
+    PROBLEM_SOLUTION, CAUSE_EFFECT, MERGED_CHECKLIST, COMBINED,
+    /** ربط التسجيل بالقياس والتحليل. */
+    RECORD_MEASURE,
+    /** تحويل عملية يدوية إلى أداة رقمية. */
+    MANUAL_TO_DIGITAL,
+    /** تحويل مجموعة معلومات إلى نظام متابعة. */
+    INFO_TO_TRACKING,
+    /** استخدام وسيلة (أداة أو نظام) في مجال جديد. */
+    METHOD_IN_NEW_FIELD,
+    /** دمج مجالين لا يجمعهما نصيًا شيء حتى الآن. */
+    TWO_DOMAINS,
+}
 
 /** اقتراح ملاحظة جديدة ناتجة عن دمج ملاحظتين. لا يُحفظ شيء إلا بموافقة المستخدم. */
 data class MergeProposal(val title: String, val body: String, val template: MergeTemplate, val basis: List<String>)
@@ -13,7 +25,9 @@ sealed interface MergeResult {
 }
 
 /**
- * يقترح دمج ملاحظتين بقوالب واضحة (لا توليد عشوائي): قائمة موحدة، مشكلة وحل، سبب ونتيجة، أو جمع عام.
+ * يقترح دمج ملاحظتين بقوالب واضحة (لا توليد عشوائي): قائمة موحدة، مشكلة وحل، سبب ونتيجة، تسجيل وقياس،
+ * يدوي إلى رقمي، معلومات إلى متابعة، وسيلة في مجال جديد، مجالان مختلفان، أو جمع عام.
+ * كل قالب يظهر فقط حين تتوفر له إشارات صريحة في نص الملاحظتين، وتُعرض هذه الإشارات سببًا للاقتراح.
  * القوالب هيكل مساعد للتفكير، وليست نتيجة مؤكدة.
  */
 object NoteMerger {
@@ -40,9 +54,29 @@ object NoteMerger {
         when (type) {
             SuggestionType.PROBLEM_SOLUTION -> proposals.add(problemSolution(first, second, aBody, bBody, cues))
             SuggestionType.CAUSE_EFFECT -> proposals.add(causeEffect(first, second, aBody, bBody, cues))
-            SuggestionType.SIMILARITY -> Unit
+            else -> Unit // التشابه والأنواع الأخرى: قوالب الإشارات الصريحة أدناه والقالب العام
         }
         mergedChecklist(first, second, aBody, bBody)?.let { proposals.add(it) }
+        val firstAction = cuesIn(first, Lexicon.ACTION)
+        val secondAction = cuesIn(second, Lexicon.ACTION)
+        if (firstAction.isNotEmpty() || secondAction.isNotEmpty()) {
+            proposals.add(recordMeasure(first, second, aBody, bBody, (firstAction + secondAction).distinct()))
+        }
+        val firstManual = cuesIn(first, Lexicon.MANUAL)
+        val secondManual = cuesIn(second, Lexicon.MANUAL)
+        if (firstManual.isNotEmpty() || secondManual.isNotEmpty()) {
+            val manualFirst = firstManual.isNotEmpty()
+            proposals.add(
+                manualToDigital(
+                    manual = if (manualFirst) first else second, other = if (manualFirst) second else first,
+                    cues = if (manualFirst) firstManual else secondManual,
+                )
+            )
+        }
+        val infoCues = (cuesIn(first, Lexicon.INFO) + cuesIn(second, Lexicon.INFO)).distinct()
+        if (infoCues.isNotEmpty()) proposals.add(infoToTracking(first, second, aBody, bBody, infoCues))
+        if (type != SuggestionType.PROBLEM_SOLUTION) methodInNewField(first, second)?.let { proposals.add(it) }
+        if (shared.isEmpty()) proposals.add(twoDomains(first, second, aBody, bBody))
         proposals.add(combined(first, second, aBody, bBody, shared))
         return MergeResult.Ok(proposals)
     }
@@ -81,6 +115,107 @@ object NoteMerger {
             body = body,
             template = MergeTemplate.CAUSE_EFFECT,
             basis = listOf("إشارات صريحة في النص: " + cues.distinct().joinToString("، ") { "«$it»" }),
+        )
+    }
+
+    /** إشارات القائمة المطابقة في عنوان الملاحظة ونصها (بالكتابة الأصلية). */
+    private fun cuesIn(doc: IdeaDoc, lexicon: Set<String>): List<String> =
+        ArabicText.tokens(doc.title + "\n" + doc.description.orEmpty())
+            .filter { Lexicon.cueKey(it.norm) in lexicon }
+            .map { it.original }
+            .distinct()
+
+    private fun cueBasis(cues: List<String>): List<String> =
+        listOf("إشارات صريحة في النص: " + cues.distinct().joinToString("، ") { "«$it»" })
+
+    private fun recordMeasure(a: IdeaDoc, b: IdeaDoc, aBody: String, bBody: String, cues: List<String>): MergeProposal {
+        val body = buildString {
+            append("— «").append(a.title.trim()).append("»:\n").append(aBody.ifEmpty { a.title.trim() }).append("\n\n")
+            append("— «").append(b.title.trim()).append("»:\n").append(bBody.ifEmpty { b.title.trim() }).append("\n\n")
+            append("من التسجيل إلى القرار:\n")
+            append("☐ ما الذي يُسجَّل بانتظام؟\n")
+            append("☐ ما الذي يُقاس من هذه التسجيلات؟\n")
+            append("☐ كيف تُحلَّل النتائج لاتخاذ قرار؟")
+        }
+        return MergeProposal(
+            title = limitTitle("تسجيل وقياس وتحليل: «${a.title.trim()}» و«${b.title.trim()}»"),
+            body = body, template = MergeTemplate.RECORD_MEASURE, basis = cueBasis(cues),
+        )
+    }
+
+    private fun manualToDigital(manual: IdeaDoc, other: IdeaDoc, cues: List<String>): MergeProposal {
+        val manualBody = manual.description.orEmpty().trim()
+        val otherBody = other.description.orEmpty().trim()
+        val body = buildString {
+            append("العملية اليدوية: ").append(manual.title.trim()).append('\n')
+            if (manualBody.isNotEmpty()) append(manualBody).append('\n')
+            append("\nما تريد ربطه بها: ").append(other.title.trim()).append('\n')
+            if (otherBody.isNotEmpty()) append(otherBody).append('\n')
+            append("\nمن اليدوي إلى الرقمي:\n")
+            append("☐ ما الخطوات اليدوية التي تتكرر كل مرة؟\n")
+            append("☐ أيها يمكن أن تؤديه أداة بسيطة؟\n")
+            append("☐ ما أصغر نسخة يمكن تجربتها؟")
+        }
+        return MergeProposal(
+            title = limitTitle("من اليدوي إلى الرقمي: «${manual.title.trim()}»"),
+            body = body, template = MergeTemplate.MANUAL_TO_DIGITAL, basis = cueBasis(cues),
+        )
+    }
+
+    private fun infoToTracking(a: IdeaDoc, b: IdeaDoc, aBody: String, bBody: String, cues: List<String>): MergeProposal {
+        val body = buildString {
+            append("المعلومات المتوفرة:\n")
+            append("— ").append(a.title.trim()).append(if (aBody.isNotEmpty()) "\n$aBody" else "").append("\n")
+            append("— ").append(b.title.trim()).append(if (bBody.isNotEmpty()) "\n$bBody" else "").append("\n")
+            append("\nلتحويلها إلى نظام متابعة:\n")
+            append("☐ ما الذي يتغير مع الوقت ويحتاج إلى متابعة؟\n")
+            append("☐ كم مرة يُحدَّث ومن يحدّثه؟\n")
+            append("☐ كيف يُعرض (جدول، تذكير، ملخص)؟")
+        }
+        return MergeProposal(
+            title = limitTitle("نظام متابعة من «${a.title.trim()}» و«${b.title.trim()}»"),
+            body = body, template = MergeTemplate.INFO_TO_TRACKING, basis = cueBasis(cues),
+        )
+    }
+
+    /** وسيلة (أداة/نظام) في مجال آخر: الوسيلة ملاحظة فيها إشارة حل، والمجال ملاحظة بلا إشارة حل ولا مشكلة. */
+    private fun methodInNewField(a: IdeaDoc, b: IdeaDoc): MergeProposal? {
+        val aTool = cuesIn(a, Lexicon.SOLUTION)
+        val bTool = cuesIn(b, Lexicon.SOLUTION)
+        val (tool, field, toolCues) = when {
+            aTool.isNotEmpty() && bTool.isEmpty() && cuesIn(b, Lexicon.PROBLEM).isEmpty() -> Triple(a, b, aTool)
+            bTool.isNotEmpty() && aTool.isEmpty() && cuesIn(a, Lexicon.PROBLEM).isEmpty() -> Triple(b, a, bTool)
+            else -> return null
+        }
+        val body = buildString {
+            append("الوسيلة: ").append(tool.title.trim()).append('\n')
+            tool.description.orEmpty().trim().takeIf { it.isNotEmpty() }?.let { append(it).append('\n') }
+            append("\nالمجال الجديد: ").append(field.title.trim()).append('\n')
+            field.description.orEmpty().trim().takeIf { it.isNotEmpty() }?.let { append(it).append('\n') }
+            append("\nأسئلة:\n")
+            append("☐ ما الذي يميز هذا المجال عن المجال الأصلي للوسيلة؟\n")
+            append("☐ ما الذي يلزم تعديله في الوسيلة لتناسبه؟")
+        }
+        return MergeProposal(
+            title = limitTitle("«${tool.title.trim()}» في مجال «${field.title.trim()}»"),
+            body = body, template = MergeTemplate.METHOD_IN_NEW_FIELD, basis = cueBasis(toolCues),
+        )
+    }
+
+    private fun twoDomains(a: IdeaDoc, b: IdeaDoc, aBody: String, bBody: String): MergeProposal {
+        val body = buildString {
+            append("المجال الأول: ").append(a.title.trim()).append('\n')
+            if (aBody.isNotEmpty()) append(aBody).append('\n')
+            append("\nالمجال الثاني: ").append(b.title.trim()).append('\n')
+            if (bBody.isNotEmpty()) append(bBody).append('\n')
+            append("\nما الذي قد يجمعهما؟\n")
+            append("☐ ما الذي يملكه كل مجال ويحتاجه الآخر؟\n")
+            append("☐ هل هناك مستخدم أو مشكلة مشتركة؟")
+        }
+        return MergeProposal(
+            title = limitTitle("«${a.title.trim()}» + «${b.title.trim()}»: مجالان مختلفان"),
+            body = body, template = MergeTemplate.TWO_DOMAINS,
+            basis = listOf("لا كلمات مشتركة بين الملاحظتين، فالقالب أسئلة للتفكير وليس نتيجة تحليل"),
         )
     }
 

@@ -1,7 +1,8 @@
-name: Build signed release APK
+name: Build signed release APK and AAB
 
 # يُشغَّل يدويًا فقط. يحتاج أربعة أسرار في Settings → Secrets and variables → Actions:
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# يُنتج APK موقّعًا (للتثبيت المباشر) وAAB موقّعًا (الملف الذي يرفعه Google Play).
 # لا يطبع أي سر، ويعرض بصمة SHA-256 للشهادة لتقارنها ببصمة مفتاحك السابق قبل اعتبار الـ APK تحديثًا.
 on:
   workflow_dispatch:
@@ -22,7 +23,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: 8.11.1
 
       - name: Check that all signing secrets exist
         env:
@@ -37,6 +38,17 @@ jobs:
           done
           [ "$missing" = 0 ] || { echo "Add the secrets described in docs/RELEASE.md, then run again."; exit 1; }
 
+      - name: Check AdMob ids are set and are not Google test ids
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+        run: |
+          for v in ADMOB_APP_ID ADMOB_BANNER_ID; do
+            val="${!v}"
+            if [ -z "$val" ]; then echo "Missing GitHub variable: $v (see docs/ADS.md)"; exit 1; fi
+            case "$val" in *3940256099942544*) echo "$v is a Google TEST id; use your real AdMob id"; exit 1;; esac
+          done
+
       - name: Restore keystore (never printed)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -44,14 +56,16 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build signed release APK
+      - name: Build signed release APK and AAB
         env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
           IDEABRIDGE_KEYSTORE_FILE: ${{ env.KEYSTORE_PATH }}
           IDEABRIDGE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           IDEABRIDGE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           IDEABRIDGE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -x ./gradlew ]; then ./gradlew --no-daemon assembleRelease; else gradle --no-daemon assembleRelease; fi
+          if [ -x ./gradlew ]; then ./gradlew --no-daemon assembleRelease bundleRelease; else gradle --no-daemon assembleRelease bundleRelease; fi
 
       - name: Verify package, signature and print certificate fingerprint
         run: |
@@ -81,6 +95,22 @@ jobs:
         env:
           EXPECTED_SHA256: ${{ vars.EXPECTED_SHA256 }}
 
+      - name: Verify AAB signature and print certificate fingerprint
+        run: |
+          AAB=app/build/outputs/bundle/release/app-release.aab
+          test -f "$AAB" || { echo "AAB not found (unsigned build?)"; ls app/build/outputs/bundle/release || true; exit 1; }
+          keytool -printcert -jarfile "$AAB" > aab-certs.txt
+          cat aab-certs.txt | grep -i "SHA256" || { echo "AAB has no signer certificate"; exit 1; }
+          if grep -qi "Android Debug" aab-certs.txt; then echo "AAB is debug-signed, not the release key"; exit 1; fi
+          EXPECTED="$(echo "$EXPECTED_SHA256" | tr -d ': ' | tr 'A-Z' 'a-z')"
+          ACTUAL=$(grep -i "SHA256:" aab-certs.txt | head -n1 | sed 's/.*SHA256: *//' | tr -d ': ' | tr 'A-Z' 'a-z')
+          if [ -n "$EXPECTED" ] && [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "MISMATCH: the AAB is NOT signed with the expected certificate"; exit 1
+          fi
+          echo "AAB certificate check finished"
+        env:
+          EXPECTED_SHA256: ${{ vars.EXPECTED_SHA256 }}
+
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
@@ -89,4 +119,10 @@ jobs:
         with:
           name: IdeaBridge-release-apk
           path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IdeaBridge-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
