@@ -30,11 +30,7 @@ android {
 
     // التوقيع يُقرأ من متغيرات بيئة يضعها سير عمل الإصدار من GitHub Secrets فقط.
     // لا مفاتيح ولا كلمات مرور في المستودع، وبدون هذه المتغيرات يُبنى الإصدار غير موقّع كما كان.
-    val releaseKeystore = System.getenv("IDEABRIDGE_KEYSTORE_FILE")
-    // لا يُبنى إصدار موقّع بمعرّفات الاختبار بالخطأ
-    if (releaseKeystore != null && (System.getenv("ADMOB_APP_ID").isNullOrBlank() || System.getenv("ADMOB_BANNER_ID").isNullOrBlank())) {
-        throw GradleException("ADMOB_APP_ID and ADMOB_BANNER_ID must be set for a signed release build (see docs/ADS.md)")
-    }
+    val releaseKeystore = System.getenv("IDEABRIDGE_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
     if (releaseKeystore != null) {
         signingConfigs {
             create("release") {
@@ -47,6 +43,10 @@ android {
     }
 
     buildTypes {
+        // نسخة الاختبار تُوقَّع بمفتاحك نفسه حين يتوفر، فتتحدّث فوق نسخة الإصدار وفوق نفسها دون حذف البيانات
+        debug {
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
+        }
         release {
             if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
@@ -67,6 +67,15 @@ android {
         buildConfig = true
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+}
+
+// لا يُبنى إصدار موقّع بمعرّفات الاختبار بالخطأ (الفحص على مهام الإصدار فقط، فلا يمنع بناء الاختبار)
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { it.path.startsWith(":app:") && it.name.contains("Release") }
+    val signed = !System.getenv("IDEABRIDGE_KEYSTORE_FILE").isNullOrBlank()
+    if (buildsRelease && signed && (System.getenv("ADMOB_APP_ID").isNullOrBlank() || System.getenv("ADMOB_BANNER_ID").isNullOrBlank())) {
+        throw GradleException("ADMOB_APP_ID and ADMOB_BANNER_ID must be set for a signed release build (see docs/ADS.md)")
+    }
 }
 
 ksp {

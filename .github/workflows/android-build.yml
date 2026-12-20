@@ -34,7 +34,24 @@ jobs:
         run: |
           if [ -x ./gradlew ]; then ./gradlew --no-daemon testDebugUnitTest; else gradle --no-daemon testDebugUnitTest; fi
 
+      - name: Restore signing key (only if the secrets exist)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signing the test APK with the release key"
+          else
+            echo "No signing secrets: the test APK will use the temporary debug key"
+          fi
+
       - name: Assemble debug APK
+        env:
+          IDEABRIDGE_KEYSTORE_FILE: ${{ env.KEYSTORE_PATH }}
+          IDEABRIDGE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          IDEABRIDGE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          IDEABRIDGE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -x ./gradlew ]; then ./gradlew --no-daemon assembleDebug; else gradle --no-daemon assembleDebug; fi
 
@@ -44,6 +61,16 @@ jobs:
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -n1)
           "$AAPT" dump badging "$APK" | grep "^package:" | tee badging.txt
           grep -q "name='com.ideabridge.app'" badging.txt
+
+      - name: Print the signing certificate fingerprint
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -n1)
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -n1)
+          "$APKSIGNER" verify --print-certs "$APK" | grep -i "certificate SHA-256" | head -n1
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
 
       - uses: actions/upload-artifact@v4
         with:

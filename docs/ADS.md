@@ -11,7 +11,7 @@
 1. https://admob.google.com ← **Apps ← Add app** ← Android ← «جسر الأفكار»، ونسخ **App ID** (شكله `ca-app-pub-…~…`).
 2. **Ad units ← Add ad unit ← Banner**، ونسخ **Ad unit ID** (شكله `ca-app-pub-…/…`).
 3. في GitHub: **Settings ← Secrets and variables ← Actions ← Variables** أضف:
-   `ADMOB_APP_ID` و`ADMOB_BANNER_ID` (معرّفات الإعلانات ليست أسرارًا، وتظهر في أي APK).
+   `ADMOB_APP_ID` و`ADMOB_BANNER_ID`. يقبل سير العمل وضعهما في Variables أو في Secrets.
 4. في AdMob: **Privacy & messaging** أنشئ رسالة موافقة (GDPR) وفعّلها لتطبيقك، وإلا فلن يظهر نموذج UMP.
 5. بعد نشر التطبيق على Play اربطه بحسابك في AdMob (App settings ← Link to store) وراجع `app-ads.txt`.
 
